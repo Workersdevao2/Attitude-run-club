@@ -2870,6 +2870,9 @@
  const when = it.createdAt ? new Date(it.createdAt).toLocaleString('pt-AO') : '';
  const status = it.status || 'approved';
  const esc = (v) => String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const img = (it.image && String(it.image).startsWith('https://res.cloudinary.com/'))
+ ? `<a href="${esc(it.image)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:6px 0"><img src="${esc(it.image)}" alt="" width="48" height="48" style="object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,0.12)" loading="lazy"></a>`
+ : '';
  return `<article class="inbox-card">
  <div class="inbox-card-top">
  <strong>${esc(it.name)}</strong>
@@ -2877,6 +2880,7 @@
  </div>
  <p class="inbox-meta">${esc(it.event)}${meta ? ' · ' + esc(meta) : ''}</p>
  <p class="inbox-msg"><strong>${esc(it.time)}</strong>${it.notes ? ' — ' + esc(it.notes) : ''}</p>
+ ${img}
  <p class="inbox-meta">${esc(when)}</p>
  <div class="inbox-actions">
  ${status !== 'hidden' ? `<button type="button" class="btn btn-ghost btn-sm" data-res-hide data-id="${esc(it.id)}">Ocultar</button>` : ''}

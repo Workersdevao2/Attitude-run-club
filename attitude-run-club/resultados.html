@@ -115,6 +115,15 @@
  <label for="resNotes" data-i18n="ext.form.notes">Nota (opcional)</label>
  <textarea id="resNotes" name="notes" rows="2" placeholder="Como correu?" data-i18n-placeholder="ext.ph.notes" maxlength="500"></textarea>
  </div>
+ <div class="form-group">
+ <label for="resImage" data-i18n="ext.form.image">Foto (opcional)</label>
+ <p class="ext-image-hint" data-i18n="ext.form.imageHint">Medalha, meta ou dorsal · JPEG/PNG/WebP · máx. 5 MB</p>
+ <input type="file" id="resImage" name="image" accept="image/jpeg,image/png,image/webp" class="ext-image-input">
+ <div id="resImagePreview" class="ext-image-preview" hidden>
+ <img id="resImageThumb" alt="" width="96" height="96">
+ <button type="button" id="resImageClear" class="ext-image-clear" aria-label="Remover foto">×</button>
+ </div>
+ </div>
  <button type="submit" class="btn-primary" id="resultSubmit" style="width:100%; text-align:center;" data-i18n="ext.form.btn">Publicar resultado</button>
  <p id="resultStatus" class="ext-status" role="status"></p>
  <p class="ext-form-note" data-i18n="ext.form.note">O resultado fica visível no histórico abaixo. A equipa pode remover entradas indevidas.</p>
@@ -249,8 +258,16 @@
       if (it.distance) meta.push(esc(it.distance));
       if (it.position) meta.push(esc(it.position));
       if (it.eventDate) meta.push(esc(formatDate(it.eventDate)));
+      var thumb = '';
+      if (it.image && typeof it.image === 'string' && it.image.indexOf('https://res.cloudinary.com/') === 0) {
+        thumb =
+          '<a class="ext-result-thumb-link" href="' + esc(it.image) + '" target="_blank" rel="noopener noreferrer">' +
+            '<img class="ext-result-thumb" src="' + esc(it.image) + '" alt="" loading="lazy" width="56" height="56" onerror="this.parentNode.style.display=\'none\'">' +
+          '</a>';
+      }
       return (
         '<article class="ext-result-card">' +
+          thumb +
           '<div class="ext-result-main">' +
             '<p class="ext-result-name">' + esc(it.name) + '</p>' +
             '<p class="ext-result-event">' + esc(it.event) + '</p>' +
@@ -283,6 +300,81 @@
     }
   }
 
+  var imageInput = document.getElementById('resImage');
+  var imagePreview = document.getElementById('resImagePreview');
+  var imageThumb = document.getElementById('resImageThumb');
+  var imageClear = document.getElementById('resImageClear');
+  var selectedImageUrl = null;
+  var MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+  var ALLOWED_TYPES = { 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1 };
+
+  function clearImageSelection() {
+    selectedImageUrl = null;
+    if (imageInput) imageInput.value = '';
+    if (imageThumb) imageThumb.removeAttribute('src');
+    if (imagePreview) imagePreview.hidden = true;
+  }
+
+  if (imageInput) {
+    imageInput.addEventListener('change', function () {
+      var file = imageInput.files && imageInput.files[0];
+      selectedImageUrl = null;
+      if (!file) {
+        if (imagePreview) imagePreview.hidden = true;
+        return;
+      }
+      if (!ALLOWED_TYPES[file.type]) {
+        statusEl.textContent = t('ext.form.imageType', 'Usa JPEG, PNG ou WebP.');
+        statusEl.className = 'ext-status is-err';
+        clearImageSelection();
+        return;
+      }
+      if (file.size > MAX_IMAGE_BYTES) {
+        statusEl.textContent = t('ext.form.imageSize', 'Imagem demasiado grande (máx. 5 MB).');
+        statusEl.className = 'ext-status is-err';
+        clearImageSelection();
+        return;
+      }
+      statusEl.textContent = '';
+      statusEl.className = 'ext-status';
+      if (imageThumb) {
+        imageThumb.src = URL.createObjectURL(file);
+      }
+      if (imagePreview) imagePreview.hidden = false;
+    });
+  }
+  if (imageClear) {
+    imageClear.addEventListener('click', function () {
+      clearImageSelection();
+      statusEl.textContent = '';
+      statusEl.className = 'ext-status';
+    });
+  }
+
+  async function uploadResultImage(file) {
+    var cloud = window.CLOUDINARY_CLOUD_NAME || '';
+    var preset = window.CLOUDINARY_UPLOAD_PRESET || '';
+    var folder = (window.CLOUDINARY_FOLDER || 'attitude-run-club') + '/results';
+    if (!cloud || !preset) {
+      throw new Error(t('ext.form.imageConfig', 'Upload de imagem não configurado.'));
+    }
+    var fd = new FormData();
+    fd.append('file', file);
+    fd.append('upload_preset', preset);
+    fd.append('folder', folder);
+    var res = await fetch('https://api.cloudinary.com/v1_1/' + cloud + '/image/upload', {
+      method: 'POST',
+      body: fd
+    });
+    var data = await res.json().catch(function () { return {}; });
+    if (!res.ok) throw new Error((data.error && data.error.message) || t('ext.form.imageFail', 'Falha no upload da imagem.'));
+    var url = data.secure_url || data.url;
+    if (!url || url.indexOf('https://res.cloudinary.com/') !== 0) {
+      throw new Error(t('ext.form.imageFail', 'Falha no upload da imagem.'));
+    }
+    return url;
+  }
+
   if (form) {
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -290,17 +382,26 @@
       statusEl.textContent = '';
       statusEl.className = 'ext-status';
       submitBtn.disabled = true;
-      var payload = {
-        action: 'submit',
-        name: (document.getElementById('resName') || {}).value || '',
-        event: (document.getElementById('resEvent') || {}).value || '',
-        distance: (document.getElementById('resDistance') || {}).value || '',
-        time: (document.getElementById('resTime') || {}).value || '',
-        position: (document.getElementById('resPosition') || {}).value || '',
-        eventDate: (document.getElementById('resDate') || {}).value || '',
-        notes: (document.getElementById('resNotes') || {}).value || ''
-      };
       try {
+        var imageUrl = selectedImageUrl;
+        var file = imageInput && imageInput.files && imageInput.files[0];
+        if (file && !imageUrl) {
+          statusEl.textContent = t('ext.form.imageUploading', 'A enviar foto…');
+          statusEl.className = 'ext-status';
+          imageUrl = await uploadResultImage(file);
+          selectedImageUrl = imageUrl;
+        }
+        var payload = {
+          action: 'submit',
+          name: (document.getElementById('resName') || {}).value || '',
+          event: (document.getElementById('resEvent') || {}).value || '',
+          distance: (document.getElementById('resDistance') || {}).value || '',
+          time: (document.getElementById('resTime') || {}).value || '',
+          position: (document.getElementById('resPosition') || {}).value || '',
+          eventDate: (document.getElementById('resDate') || {}).value || '',
+          notes: (document.getElementById('resNotes') || {}).value || ''
+        };
+        if (imageUrl) payload.image = imageUrl;
         var res = await fetch(API + '/results', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -311,6 +412,7 @@
         statusEl.textContent = t('ext.form.success', 'Resultado publicado. Obrigado!');
         statusEl.className = 'ext-status is-ok';
         form.reset();
+        clearImageSelection();
         loadResults();
       } catch (err) {
         statusEl.textContent = err.message || t('ext.form.error', 'Não foi possível publicar. Tenta de novo.');

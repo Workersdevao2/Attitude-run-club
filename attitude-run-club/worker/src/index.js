@@ -411,6 +411,11 @@ async function handleResults(request, env) {
     const position = sanitizeStr(body?.position, 40);
     const notes = sanitizeStr(body?.notes, 500);
     const eventDate = sanitizeStr(body?.eventDate, 40);
+    // Optional Cloudinary image URL only (unsigned client upload)
+    let image = sanitizeStr(body?.image, 500);
+    if (image && !image.startsWith('https://res.cloudinary.com/')) {
+      image = '';
+    }
 
     if (!name) return json({ ok: false, error: 'Nome é obrigatório' }, 400);
     if (!event) return json({ ok: false, error: 'Evento / corrida é obrigatório' }, 400);
@@ -428,6 +433,7 @@ async function handleResults(request, env) {
       position,
       notes,
     };
+    if (image) entry.image = image;
 
     try {
       const store = await fetchResults(env);
