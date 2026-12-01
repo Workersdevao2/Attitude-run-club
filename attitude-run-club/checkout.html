@@ -86,9 +86,19 @@
  <ul class="cart-list checkout-cart-list" id="checkoutCartList">
  <li class="cart-empty" data-i18n="loja.cart.empty">Nenhum produto adicionado.</li>
  </ul>
- <div class="cart-total-row">
+ <div class="checkout-totals">
+ <div class="cart-total-row checkout-subtotal-row">
+ <span data-i18n="loja.cart.subtotal">Subtotal</span>
+ <strong id="checkoutCartSubtotal">0 Kz</strong>
+ </div>
+ <div class="cart-total-row checkout-shipping-row">
+ <span data-i18n="loja.cart.shipping">Envio</span>
+ <strong id="checkoutCartShipping" data-i18n="loja.cart.shippingFee">Taxa fixa: 4.000 Kz</strong>
+ </div>
+ <div class="cart-total-row checkout-grand-row">
  <span data-i18n="loja.cart.total">Total estimado</span>
  <strong id="checkoutCartTotal">0 Kz</strong>
+ </div>
  </div>
  <p class="cart-note" data-i18n="loja.cart.note">Preços indicativos. Confirmamos stock e valor final no WhatsApp.</p>
  <a href="loja.html" class="checkout-back-link" data-i18n="checkout.back">← Voltar à loja</a>
@@ -110,13 +120,47 @@
  <input type="email" id="checkoutEmail" placeholder="O teu email" data-i18n-placeholder="loja.ph.email" autocomplete="email">
  </div>
  <div class="form-group">
- <label data-i18n="loja.form.city">Cidade / Local de entrega</label>
- <input type="text" id="checkoutCity" placeholder="Ex: Luanda, Talatona" data-i18n-placeholder="loja.ph.city">
+ <label for="checkoutCountry"><span data-i18n="loja.form.country">País / Região</span> <span class="req" aria-hidden="true">*</span></label>
+ <input type="text" id="checkoutCountry" placeholder="Angola" data-i18n-placeholder="loja.ph.country" autocomplete="country-name">
+ </div>
+ <div class="form-group">
+ <label for="checkoutAddress"><span data-i18n="loja.form.address">Morada</span> <span class="req" aria-hidden="true">*</span></label>
+ <input type="text" id="checkoutAddress" placeholder="Nome da rua e número da porta" data-i18n-placeholder="loja.ph.address" autocomplete="street-address">
+ </div>
+ <div class="form-group">
+ <label for="checkoutAddress2" data-i18n="loja.form.address2">Morada (linha 2, opcional)</label>
+ <input type="text" id="checkoutAddress2" placeholder="Andar, apartamento, referência…" data-i18n-placeholder="loja.ph.address2" autocomplete="address-line2">
+ </div>
+ <div class="form-group">
+ <label for="checkoutCity"><span data-i18n="loja.form.city">Localidade</span> <span class="req" aria-hidden="true">*</span></label>
+ <input type="text" id="checkoutCity" placeholder="Ex: Luanda, Talatona" data-i18n-placeholder="loja.ph.city" autocomplete="address-level2">
+ </div>
+ <div class="form-group">
+ <label for="checkoutProvince"><span data-i18n="loja.form.province">Província</span> <span class="req" aria-hidden="true">*</span></label>
+ <input type="text" id="checkoutProvince" placeholder="Luanda" data-i18n-placeholder="loja.ph.province" autocomplete="address-level1">
  </div>
  <div class="form-group">
  <label data-i18n="loja.form.notes">Notas (opcional)</label>
  <textarea id="checkoutNotes" placeholder="Cor, preferência de entrega, etc." data-i18n-placeholder="loja.ph.notes"></textarea>
  </div>
+
+ <div class="checkout-payment" id="checkoutPayment">
+ <p class="checkout-payment-title" data-i18n="loja.pay.title">Pagamento</p>
+ <label class="checkout-pay-option">
+ <input type="radio" name="checkoutPayMethod" id="checkoutPayBank" value="bank_transfer" checked>
+ <span data-i18n="loja.pay.bank">Transferência Bancária</span>
+ </label>
+ <div class="checkout-bank-details" id="checkoutBankDetails">
+ <p data-i18n="loja.pay.bankIntro">Efectue o seu pagamento por transferência bancária ou depósito directo na nossa conta:</p>
+ <p><strong data-i18n="loja.pay.bankName">BANCO KEVE</strong></p>
+ <p>IBAN: <span class="checkout-mono">AO06 0047.0000.2981.4904.1014.7</span></p>
+ <p><span data-i18n="loja.pay.account">Número da Conta</span>: <span class="checkout-mono">2981490410001</span></p>
+ <p><strong>ATITUDE SPORTWEAR COMER E PREST SERV LDA</strong></p>
+ <p data-i18n="loja.pay.proof">Enviar comprovativo para WhatsApp: (+244) 932 826 818 ou Email: info@attitudesportwear.com</p>
+ <p data-i18n="loja.pay.contact">Para mais informações entre em contacto com a nossa equipa comercial: (+244) 932 826 818</p>
+ </div>
+ </div>
+
  <button type="button" class="btn-primary checkout-wa-btn" id="checkoutWhatsApp" data-i18n="loja.form.btn">
  Enviar pedido no WhatsApp
  </button>

@@ -494,6 +494,10 @@ const translations = {
  'loja.cart.label': 'O teu pedido',
  'loja.cart.title': 'Resumo',
  'loja.cart.empty': 'Nenhum produto adicionado.',
+ 'loja.cart.subtotal': 'Subtotal',
+ 'loja.cart.shipping': 'Envio',
+ 'loja.cart.shippingFee': 'Taxa fixa: 4.000 Kz',
+ 'loja.cart.shippingNone': '—',
  'loja.cart.total': 'Total estimado',
  'loja.cart.note': 'Preços indicativos. Confirmamos stock e valor final no WhatsApp.',
  'loja.form.label': 'Checkout',
@@ -501,15 +505,31 @@ const translations = {
  'loja.form.name': 'Nome completo',
  'loja.form.phone': 'Telefone / WhatsApp',
  'loja.form.email': 'Email',
- 'loja.form.city': 'Cidade / Local de entrega',
+ 'loja.form.country': 'País / Região',
+ 'loja.form.address': 'Morada',
+ 'loja.form.address2': 'Morada (linha 2, opcional)',
+ 'loja.form.city': 'Localidade',
+ 'loja.form.province': 'Província',
  'loja.form.notes': 'Notas (opcional)',
  'loja.form.btn': 'Enviar pedido no WhatsApp',
  'loja.form.hint': 'Abre o WhatsApp com o teu pedido pré-preenchido. Respondemos para confirmar.',
+ 'loja.form.addrRequired': 'Preenche morada, localidade, província e país.',
  'loja.ph.name': 'O teu nome',
  'loja.ph.phone': '+244 9XX XXX XXX',
  'loja.ph.email': 'O teu email',
+ 'loja.ph.country': 'Angola',
+ 'loja.ph.address': 'Nome da rua e número da porta',
+ 'loja.ph.address2': 'Andar, apartamento, referência…',
  'loja.ph.city': 'Ex: Luanda, Talatona',
+ 'loja.ph.province': 'Luanda',
  'loja.ph.notes': 'Cor, preferência de entrega, etc.',
+ 'loja.pay.title': 'Pagamento',
+ 'loja.pay.bank': 'Transferência Bancária',
+ 'loja.pay.bankIntro': 'Efectue o seu pagamento por transferência bancária ou depósito directo na nossa conta:',
+ 'loja.pay.bankName': 'BANCO KEVE',
+ 'loja.pay.account': 'Número da Conta',
+ 'loja.pay.proof': 'Enviar comprovativo para WhatsApp: (+244) 932 826 818 ou Email: info@attitudesportwear.com',
+ 'loja.pay.contact': 'Para mais informações entre em contacto com a nossa equipa comercial: (+244) 932 826 818',
  'loja.cta.eyebrow': 'Membros Attitude',
  'loja.cta.title': 'Descontos exclusivos<br>nos planos.',
  'loja.cta.sub': 'Normal 10% · Plus 20% · VIP 30% em produtos Attitude Sportwear.',
@@ -1024,6 +1044,10 @@ const translations = {
  'loja.cart.label': 'Your order',
  'loja.cart.title': 'Summary',
  'loja.cart.empty': 'No products added.',
+ 'loja.cart.subtotal': 'Subtotal',
+ 'loja.cart.shipping': 'Shipping',
+ 'loja.cart.shippingFee': 'Flat rate: 4,000 Kz',
+ 'loja.cart.shippingNone': '—',
  'loja.cart.total': 'Estimated total',
  'loja.cart.note': 'Indicative prices. We confirm stock and final amount on WhatsApp.',
  'loja.form.label': 'Checkout',
@@ -1031,15 +1055,31 @@ const translations = {
  'loja.form.name': 'Full name',
  'loja.form.phone': 'Phone / WhatsApp',
  'loja.form.email': 'Email',
- 'loja.form.city': 'City / Delivery area',
+ 'loja.form.country': 'Country / Region',
+ 'loja.form.address': 'Address',
+ 'loja.form.address2': 'Address line 2 (optional)',
+ 'loja.form.city': 'City / Locality',
+ 'loja.form.province': 'Province / State',
  'loja.form.notes': 'Notes (optional)',
  'loja.form.btn': 'Send order on WhatsApp',
  'loja.form.hint': 'Opens WhatsApp with your order pre-filled. We reply to confirm.',
+ 'loja.form.addrRequired': 'Please fill in address, locality, province and country.',
  'loja.ph.name': 'Your name',
  'loja.ph.phone': '+244 9XX XXX XXX',
  'loja.ph.email': 'Your email',
+ 'loja.ph.country': 'Angola',
+ 'loja.ph.address': 'Street name and door number',
+ 'loja.ph.address2': 'Floor, apartment, landmark…',
  'loja.ph.city': 'e.g. Luanda, Talatona',
+ 'loja.ph.province': 'Luanda',
  'loja.ph.notes': 'Colour, delivery preference, etc.',
+ 'loja.pay.title': 'Payment',
+ 'loja.pay.bank': 'Bank transfer',
+ 'loja.pay.bankIntro': 'Pay by bank transfer or direct deposit to our account:',
+ 'loja.pay.bankName': 'BANCO KEVE',
+ 'loja.pay.account': 'Account number',
+ 'loja.pay.proof': 'Send proof to WhatsApp: (+244) 932 826 818 or Email: info@attitudesportwear.com',
+ 'loja.pay.contact': 'For more information contact our sales team: (+244) 932 826 818',
  'loja.cta.eyebrow': 'Attitude members',
  'loja.cta.title': 'Exclusive discounts<br>on plans.',
  'loja.cta.sub': 'Normal 10% · Plus 20% · VIP 30% on Attitude Sportwear products.',
@@ -1400,6 +1440,8 @@ if (hamburger && mobileMenu) {
  const CART_KEY = 'arc-cart';
  const WA_NUMBER = '244932826818';
  const MAX_QTY = 99; // max units per product line
+ /** Flat shipping fee (Kz) when cart has at least one item */
+ const SHIPPING_FEE = 4000;
  const PRODUCT_IMAGES = {
  tank: 'images/product-tank.jpg',
  socks: 'images/product-socks.jpg',
@@ -1542,6 +1584,14 @@ if (hamburger && mobileMenu) {
  return cart.reduce((s, i) => s + i.price * i.qty, 0);
  }
 
+ function shippingFee() {
+ return cart.length > 0 ? SHIPPING_FEE : 0;
+ }
+
+ function orderTotal() {
+ return cartSum() + shippingFee();
+ }
+
  function productName(card) {
  const lang = currentLang || 'pt';
  return lang === 'en'
@@ -1590,9 +1640,24 @@ if (hamburger && mobileMenu) {
  if (mobileTotal) mobileTotal.textContent = formatKz(total);
  }
 
+ function updateCheckoutTotals() {
+ const subEl = document.getElementById('checkoutCartSubtotal');
+ const shipEl = document.getElementById('checkoutCartShipping');
+ const sub = cartSum();
+ const ship = shippingFee();
+ if (subEl) subEl.textContent = formatKz(sub);
+ if (shipEl) {
+ shipEl.textContent =
+ ship > 0
+ ? t('loja.cart.shippingFee', 'Taxa fixa: 4.000 Kz')
+ : t('loja.cart.shippingNone', '—');
+ }
+ if (checkoutTotal) checkoutTotal.textContent = formatKz(sub + ship);
+ }
+
  function updateTotalsOnly() {
  if (panelTotal) panelTotal.textContent = formatKz(cartSum());
- if (checkoutTotal) checkoutTotal.textContent = formatKz(cartSum());
+ updateCheckoutTotals();
  updateMobileBar();
  }
 
@@ -1718,7 +1783,8 @@ if (hamburger && mobileMenu) {
 
  function renderAll() {
  renderList(panelList, panelTotal, { editable: true });
- renderList(checkoutList, checkoutTotal, { editable: true });
+ renderList(checkoutList, null, { editable: true });
+ updateCheckoutTotals();
  updateMobileBar();
  }
 
@@ -1914,12 +1980,20 @@ if (hamburger && mobileMenu) {
  const nameEl = document.getElementById('checkoutName');
  const phoneEl = document.getElementById('checkoutPhone');
  const emailEl = document.getElementById('checkoutEmail');
+ const countryEl = document.getElementById('checkoutCountry');
+ const addressEl = document.getElementById('checkoutAddress');
+ const address2El = document.getElementById('checkoutAddress2');
  const cityEl = document.getElementById('checkoutCity');
+ const provinceEl = document.getElementById('checkoutProvince');
  const notesEl = document.getElementById('checkoutNotes');
  const name = (nameEl || {}).value || '';
  const phone = (phoneEl || {}).value || '';
  const email = (emailEl || {}).value || '';
+ const country = (countryEl || {}).value || '';
+ const address = (addressEl || {}).value || '';
+ const address2 = (address2El || {}).value || '';
  const city = (cityEl || {}).value || '';
+ const province = (provinceEl || {}).value || '';
  const notes = (notesEl || {}).value || '';
 
  if (!name.trim() || !phone.trim()) {
@@ -1929,29 +2003,96 @@ if (hamburger && mobileMenu) {
  : 'Preenche o nome e o telefone.';
  return;
  }
+ if (!country.trim() || !address.trim() || !city.trim() || !province.trim()) {
+ checkoutStatus.style.color = '#e74c3c';
+ checkoutStatus.textContent = t(
+ 'loja.form.addrRequired',
+ currentLang === 'en'
+ ? 'Please fill in address, locality, province and country.'
+ : 'Preenche morada, localidade, província e país.'
+ );
+ return;
+ }
 
- let total = 0;
- const lines = cart.map(item => {
- total += item.price * item.qty;
- return '• ' + item.name + ' | ' + item.size + (item.color ? ' | ' + item.color : '') + ' | x' + item.qty + ' | ' + formatKz(item.price * item.qty);
+ const subtotal = cartSum();
+ const shipping = shippingFee();
+ const total = subtotal + shipping;
+ const lines = cart.map((item) => {
+ return (
+ '• ' +
+ item.name +
+ ' | ' +
+ item.size +
+ (item.color ? ' | ' + item.color : '') +
+ ' | x' +
+ item.qty +
+ ' | ' +
+ formatKz(item.price * item.qty)
+ );
  });
 
- const header = currentLang === 'en'
+ const header =
+ currentLang === 'en'
  ? 'Hello! I would like to order from Attitude Sportwear:'
  : 'Olá! Gostaria de encomendar na Attitude Sportwear:';
- const totalLine = (currentLang === 'en' ? 'Estimated total: ' : 'Total estimado: ') + formatKz(total);
+ const subLine =
+ (currentLang === 'en' ? 'Subtotal: ' : 'Subtotal: ') + formatKz(subtotal);
+ const shipLine =
+ (currentLang === 'en' ? 'Shipping (flat): ' : 'Envio (taxa fixa): ') +
+ formatKz(shipping);
+ const totalLine =
+ (currentLang === 'en' ? 'Estimated total: ' : 'Total estimado: ') +
+ formatKz(total);
+ const payLine =
+ currentLang === 'en'
+ ? 'Payment: Bank transfer (BANCO KEVE)'
+ : 'Pagamento: Transferência bancária (BANCO KEVE)';
  const clientBlock =
- (currentLang === 'en' ? 'Name: ' : 'Nome: ') + name.trim() + '\n' +
- (currentLang === 'en' ? 'Phone: ' : 'Telefone: ') + phone.trim() + '\n' +
- (email.trim() ? ((currentLang === 'en' ? 'Email: ' : 'Email: ') + email.trim() + '\n') : '') +
- (city.trim() ? ((currentLang === 'en' ? 'City: ' : 'Cidade: ') + city.trim() + '\n') : '') +
- (notes.trim() ? ((currentLang === 'en' ? 'Notes: ' : 'Notas: ') + notes.trim() + '\n') : '');
+ (currentLang === 'en' ? 'Name: ' : 'Nome: ') +
+ name.trim() +
+ '\n' +
+ (currentLang === 'en' ? 'Phone: ' : 'Telefone: ') +
+ phone.trim() +
+ '\n' +
+ (email.trim()
+ ? (currentLang === 'en' ? 'Email: ' : 'Email: ') + email.trim() + '\n'
+ : '') +
+ (currentLang === 'en' ? 'Country: ' : 'País: ') +
+ country.trim() +
+ '\n' +
+ (currentLang === 'en' ? 'Address: ' : 'Morada: ') +
+ address.trim() +
+ (address2.trim() ? ', ' + address2.trim() : '') +
+ '\n' +
+ (currentLang === 'en' ? 'Locality: ' : 'Localidade: ') +
+ city.trim() +
+ '\n' +
+ (currentLang === 'en' ? 'Province: ' : 'Província: ') +
+ province.trim() +
+ '\n' +
+ (notes.trim()
+ ? (currentLang === 'en' ? 'Notes: ' : 'Notas: ') + notes.trim() + '\n'
+ : '');
 
- const message = header + '\n\n' + lines.join('\n') + '\n\n' + totalLine + '\n\n' + clientBlock;
+ const message =
+ header +
+ '\n\n' +
+ lines.join('\n') +
+ '\n\n' +
+ subLine +
+ '\n' +
+ shipLine +
+ '\n' +
+ totalLine +
+ '\n' +
+ payLine +
+ '\n\n' +
+ clientBlock;
 
  waBtn.disabled = true;
  checkoutStatus.style.color = 'var(--muted, #9a9a9a)';
- checkoutStatus.textContent = currentLang === 'en' ? 'Sending order…' : 'A enviar pedido…';
+ checkoutStatus.textContent =
+ currentLang === 'en' ? 'Sending order…' : 'A enviar pedido…';
 
  let saved = false;
  try {
@@ -1964,8 +2105,15 @@ if (hamburger && mobileMenu) {
  name: name.trim(),
  phone: phone.trim(),
  email: email.trim(),
+ country: country.trim(),
+ address: address.trim(),
+ address2: address2.trim(),
  city: city.trim(),
+ province: province.trim(),
  notes: notes.trim(),
+ paymentMethod: 'bank_transfer',
+ shipping: shipping,
+ subtotal: subtotal,
  items: cart.map((item) => ({
  id: item.id || '',
  name: item.name,
@@ -1984,32 +2132,38 @@ if (hamburger && mobileMenu) {
  }
 
  // Always open WhatsApp with the order
- const url = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(message);
+ const url =
+ 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(message);
  window.open(url, '_blank', 'noopener');
 
  if (saved) {
  checkoutStatus.style.color = '#2ecc71';
- checkoutStatus.textContent = currentLang === 'en'
+ checkoutStatus.textContent =
+ currentLang === 'en'
  ? 'Order saved. WhatsApp opened · we will confirm with you.'
  : 'Pedido guardado. WhatsApp aberto · confirmamos contigo.';
- // Clear cart + form
  cart = [];
  saveCart(cart);
  if (nameEl) nameEl.value = '';
  if (phoneEl) phoneEl.value = '';
  if (emailEl) emailEl.value = '';
+ if (countryEl) countryEl.value = '';
+ if (addressEl) addressEl.value = '';
+ if (address2El) address2El.value = '';
  if (cityEl) cityEl.value = '';
+ if (provinceEl) provinceEl.value = '';
  if (notesEl) notesEl.value = '';
  renderAll();
- // Soft reset after a moment so user sees success
  setTimeout(() => {
- checkoutStatus.textContent = currentLang === 'en'
+ checkoutStatus.textContent =
+ currentLang === 'en'
  ? 'You can add more products from the shop anytime.'
  : 'Podes adicionar mais produtos na loja quando quiseres.';
  }, 4000);
  } else {
  checkoutStatus.style.color = '#f1c40f';
- checkoutStatus.textContent = currentLang === 'en'
+ checkoutStatus.textContent =
+ currentLang === 'en'
  ? 'WhatsApp opened, but saving to the panel failed. Message us on WhatsApp.'
  : 'WhatsApp aberto, mas falhou gravar no painel. Fala no WhatsApp.';
  }
