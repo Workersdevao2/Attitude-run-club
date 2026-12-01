@@ -660,10 +660,18 @@
  });
  }
 
+ function openLightbox(urls, startIndex) {
+ const lb = ensureLightbox();
+ if (lb && typeof lb._open === 'function') {
+ lb._open(urls || [], startIndex || 0);
+ }
+ }
+
  global.ARCCatalog = {
  loadCatalog,
  applySiteImages,
  renderEventGallery,
+ openLightbox,
  applyTexts,
  renderProductGrid,
  renderSupplementsGrid,

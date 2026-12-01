@@ -8,12 +8,13 @@ Adapted from the Naravazz Diversos pattern for **Attitude Run Club**.
 
 * Pure HTML / CSS / JS (no framework, no build step)
 * Cloudflare Pages — static site
-* Cloudflare Worker — publish API + inbox (`/publish`, `/submit`, `/inbox`)
-* Cloudflare KV — inbox for contacts and orders (`INBOX` binding)
+* Cloudflare Worker — publish API + inbox + race results (`/publish`, `/submit`, `/inbox`, `/results`)
+* Cloudflare KV — inbox (contacts/orders) + race results (`INBOX` binding; keys `items` and `race_results`)
 * Cloudinary — media uploads (unsigned preset) + live `catalog.json` (signed upload via Worker)
 * localStorage — admin drafts / same-browser preview
 * Orders: saved to admin inbox + WhatsApp (no payment backend)
 * Contact form: saved to admin inbox (Pedidos tab)
+* External race results: public form on `resultados.html` → Worker KV; optional photo via unsigned Cloudinary upload
 
 ## Folders
 
@@ -26,6 +27,7 @@ attitude-run-club/
 ├── eventos-nrp.html           # Night Run Party gallery page
 ├── loja.html                  # Shop (renders from catalog)
 ├── checkout.html
+├── resultados.html            # External race results (form + board; optional photo)
 ├── solidariedade.html         # Campaign landing (form always open)
 ├── …                          # other public pages at site root
 ├── css/
@@ -33,12 +35,12 @@ attitude-run-club/
 │   └── admin.css              # Admin UI
 ├── js/
 │   ├── products.js            # DEFAULT_*, slots, Cloudinary config
-│   ├── catalog.js             # loadCatalog, galleries, lightbox
+│   ├── catalog.js             # loadCatalog, galleries, lightbox (`openLightbox`)
 │   ├── main.js                # Cart, i18n, mobile menu, carousel
-│   └── admin.js               # CRUD, media, galleries, publish
+│   └── admin.js               # CRUD, media, galleries, publish, Resultados
 ├── images/
 ├── worker/
-│   ├── src/index.js           # Must persist every catalog field used by admin
+│   ├── src/index.js           # Catalog publish + inbox + /results
 │   ├── wrangler.toml
 │   └── README.md
 ├── BLUEPRINT.md
@@ -102,8 +104,42 @@ https://res.cloudinary.com/{CLOUD_NAME}/raw/upload/attitude-run-club/catalog.jso
    * Remote catalog (everyone after publish)
    * Fall back to `DEFAULT_*`
 4. Event galleries: `ARCCatalog.renderEventGallery(urls, grid, { alt, emptyMessage, noFallback })` + custom lightbox.
-5. Cart: localStorage key `arc-cart`.
-6. Checkout → WhatsApp (`wa.me/244932826818`) + inbox via Worker.
+5. Race results (`resultados.html`): `POST /results` list/submit; optional `image` URL; board thumbs open `ARCCatalog.openLightbox`.
+6. Cart: localStorage key `arc-cart`.
+7. Checkout → WhatsApp (`wa.me/244932826818`) + inbox via Worker.
+
+## Race results (not in catalog.json)
+
+Stored in KV under key `race_results` (same `INBOX` binding as the contact/order inbox).
+
+```json
+{
+  "updatedAt": "…",
+  "items": [
+    {
+      "id": "res_…",
+      "status": "approved",
+      "createdAt": "…",
+      "name": "Wilson",
+      "event": "San Angol",
+      "eventDate": "2026-11-01",
+      "distance": "10K",
+      "time": "00:48:32",
+      "position": "12º geral",
+      "notes": "…",
+      "image": "https://res.cloudinary.com/…/attitude-run-club/results/…"
+    }
+  ]
+}
+```
+
+| Field | Notes |
+|-------|--------|
+| `image` | Optional. Client uploads to unsigned preset → folder `attitude-run-club/results`. Worker only accepts `https://res.cloudinary.com/…` strings. |
+| Public list | `status !== 'hidden'` only |
+| Admin | hide / delete from **Resultados** tab |
+
+Photo flow: pick file → Cloudinary unsigned upload → include `image` on submit → board thumbnail → click → on-page lightbox (not a new tab).
 
 ## Admin panel
 
@@ -167,10 +203,11 @@ After changing `worker/src/index.js`, run `cd worker && npx wrangler deploy` or 
 
 ## Security model
 
-* Unsigned media: anyone who knows cloud name + preset can upload; cannot access dashboard or secret.
+* Unsigned media: anyone who knows cloud name + preset can upload; cannot access dashboard or secret. Same preset is used for result photos (`attitude-run-club/results`).
 * Catalog: only Worker with correct admin password can overwrite `catalog.json`.
+* `/results` submit is public (like `/submit`); Worker only stores Cloudinary HTTPS image URLs, not binary files.
 * Change default admin password after handoff.
-* Media “delete” in admin = library list only.
+* Media “delete” in admin = library list only (Cloudinary assets are not deleted).
 
 ## What this is good for
 

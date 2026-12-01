@@ -150,18 +150,19 @@ Set as `CATALOG_JSON_URL` in `js/products.js`.
 
 API base used in:
 
-- `js/admin.js` → `/publish`, `/inbox`
+- `js/admin.js` → `/publish`, `/inbox`, `/results` (adminList / hide / delete)
 - `js/main.js` → `/submit` (checkout)
-- `pages/contacto.html` → `/submit` (inline script)
+- `contacto.html` → `/submit` (inline script)
+- `resultados.html` → `/results` (list / submit; optional Cloudinary image URL)
 
 ---
 
 ## Security
 
-- Only `ADMIN_PASSWORD` can publish catalog or read/update inbox.
-- `/submit` is public (rate-limit later if needed).
+- Only `ADMIN_PASSWORD` can publish catalog, read/update inbox, or moderate results.
+- `/submit` and `/results` submit/list are public (rate-limit later if needed).
 - Cloudinary API secret never ships in client JS.
-- Media uploads use an **unsigned** Cloudinary preset from the browser.
+- Media uploads (including result photos) use an **unsigned** Cloudinary preset from the browser.
 - Change default admin password after handoff.
 - Do **not** commit `wrangler-account.json` or secret values.
 
@@ -171,8 +172,22 @@ API base used in:
 Public:
 ```json
 { "action": "list" }
-{ "action": "submit", "name": "Wilson", "event": "San Angol", "time": "00:48:32", "distance": "10K" }
+{
+  "action": "submit",
+  "name": "Wilson",
+  "event": "San Angol",
+  "time": "00:48:32",
+  "distance": "10K",
+  "position": "12º geral",
+  "eventDate": "2026-11-01",
+  "notes": "…",
+  "image": "https://res.cloudinary.com/ev6fgna8/image/upload/…/attitude-run-club/results/…"
+}
 ```
+
+- Required: `name`, `event`, `time`
+- Optional: `distance`, `position`, `eventDate`, `notes`, `image`
+- `image` must be a `https://res.cloudinary.com/…` URL (client uploads via unsigned preset `arc_media` into folder `attitude-run-club/results`). Non-Cloudinary URLs are ignored.
 
 Admin (password required):
 ```json
@@ -181,4 +196,4 @@ Admin (password required):
 { "action": "hide", "password": "…", "id": "res_…" }
 ```
 
-Storage: same KV binding `INBOX`, key `race_results`.
+Storage: same KV binding `INBOX`, key `race_results`. Public list omits `status: "hidden"`.

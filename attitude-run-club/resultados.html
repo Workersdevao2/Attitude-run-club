@@ -261,9 +261,9 @@
       var thumb = '';
       if (it.image && typeof it.image === 'string' && it.image.indexOf('https://res.cloudinary.com/') === 0) {
         thumb =
-          '<a class="ext-result-thumb-link" href="' + esc(it.image) + '" target="_blank" rel="noopener noreferrer">' +
+          '<button type="button" class="ext-result-thumb-link" data-result-image="' + esc(it.image) + '" aria-label="Ver foto">' +
             '<img class="ext-result-thumb" src="' + esc(it.image) + '" alt="" loading="lazy" width="56" height="56" onerror="this.parentNode.style.display=\'none\'">' +
-          '</a>';
+          '</button>';
       }
       return (
         '<article class="ext-result-card">' +
@@ -424,6 +424,51 @@
   }
 
   if (refreshBtn) refreshBtn.addEventListener('click', loadResults);
+
+  if (board) {
+    board.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('[data-result-image]') : null;
+      if (!btn) return;
+      var url = btn.getAttribute('data-result-image');
+      if (!url) return;
+      e.preventDefault();
+      var urls = [];
+      board.querySelectorAll('[data-result-image]').forEach(function (el) {
+        var u = el.getAttribute('data-result-image');
+        if (u) urls.push(u);
+      });
+      var start = urls.indexOf(url);
+      if (start < 0) start = 0;
+      if (window.ARCCatalog && typeof window.ARCCatalog.openLightbox === 'function') {
+        window.ARCCatalog.openLightbox(urls.length ? urls : [url], start);
+      } else {
+        // Fallback: simple single-image overlay if catalog not loaded
+        var lb = document.getElementById('arcLightbox');
+        if (!lb) {
+          lb = document.createElement('div');
+          lb.id = 'arcLightbox';
+          lb.className = 'arc-lightbox';
+          lb.innerHTML = '<button type="button" class="arc-lightbox-close" aria-label="Fechar">&times;</button><img class="arc-lightbox-img" src="" alt="">';
+          document.body.appendChild(lb);
+          lb.querySelector('.arc-lightbox-close').addEventListener('click', function () {
+            lb.setAttribute('hidden', '');
+            document.body.style.overflow = '';
+          });
+          lb.addEventListener('click', function (ev) {
+            if (ev.target === lb) {
+              lb.setAttribute('hidden', '');
+              document.body.style.overflow = '';
+            }
+          });
+        }
+        var img = lb.querySelector('.arc-lightbox-img');
+        if (img) img.src = url;
+        lb.removeAttribute('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+    });
+  }
+
 
   loadResults();
 

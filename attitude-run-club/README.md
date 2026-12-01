@@ -23,6 +23,7 @@ attitude-run-club/
 ├── eventos-nrp.html        → Night Run Party photo gallery
 ├── roadmap.html            → 90-day roadmap
 ├── contacto.html           → Contact (form → Worker inbox)
+├── resultados.html         → External race results (form + board; optional photo)
 ├── solidariedade.html      → Campanha Natal 2026 (form always open)
 ├── loja.html               → Shop (Attitude Sportwear)
 ├── checkout.html           → Checkout (inbox + WhatsApp)
@@ -34,9 +35,9 @@ attitude-run-club/
 │   ├── main.js             → i18n, menu, cart, checkout submit
 │   ├── products.js         → Defaults + Cloudinary config + image slots
 │   ├── catalog.js          → Load live catalog, event galleries, lightbox
-│   └── admin.js            → CRUD, media, galleries, publish, Pedidos
+│   └── admin.js            → CRUD, media, galleries, publish, Pedidos, Resultados
 ├── worker/                 → Cloudflare Worker API
-│   ├── src/index.js        → /publish · /submit · /inbox
+│   ├── src/index.js        → /publish · /submit · /inbox · /results
 │   ├── wrangler.toml       → KV INBOX + deploy config
 │   └── README.md
 ├── images/
@@ -45,11 +46,38 @@ attitude-run-club/
 ```
 
 **API:** `https://attitude-run-club-publish.workersdevao.workers.dev`  
-**Admin:** `/admin.html` → tabs **Pedidos**, **Imagens** (site slots + event galleries)
+**Admin:** `/admin.html` → tabs **Pedidos**, **Resultados**, **Imagens** (site slots + event galleries)
 
 ---
 
 ## Important Changes Log
+
+### 2026-12-01 — Resultados: optional photo + on-page lightbox
+
+**Request:** Members can attach one optional image when registering an external race result; full image opens on the site (lightbox), not a new Cloudinary tab.
+
+**Public (`resultados.html`):**
+- Form: optional photo (JPEG/PNG/WebP, max ~5 MB) → client upload to Cloudinary unsigned preset `arc_media`, folder `attitude-run-club/results`
+- Board: 56px thumbnail when `image` is present; click opens shared `arc-lightbox` (prev/next across result photos on the board)
+- Submit without photo still works
+
+**Worker (must redeploy):**
+- `POST /results` `action: submit` accepts optional `image` (must be `https://res.cloudinary.com/…`); stored on the KV entry
+- Storage unchanged: KV binding `INBOX`, key `race_results`
+
+**Admin:** Resultados tab shows thumb when present; hide/delete unchanged
+
+**Files:**
+- `resultados.html` — file input, preview, upload-before-submit, board thumb + lightbox open
+- `worker/src/index.js` — sanitize/store `image`
+- `js/catalog.js` — export `ARCCatalog.openLightbox`
+- `js/main.js` — PT/EN keys for photo label/errors
+- `js/admin.js` — thumb in admin list
+- `css/style.css` — preview + thumb button styles
+
+**Deploy:** Pages (HTML/JS/CSS) **and** Worker. Without Worker redeploy, photo URLs are dropped on submit.
+
+---
 
 ### 2026-11-22 — Event galleries (BIC + NRP) + past BIC card
 

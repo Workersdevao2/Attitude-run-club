@@ -4249,6 +4249,16 @@ body.qv-open { overflow: hidden; }
 .ext-result-thumb-link {
   flex-shrink: 0;
   align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 8px;
+  line-height: 0;
+}
+.ext-result-thumb-link:focus-visible {
+  outline: 2px solid var(--accent, #e8ff47);
+  outline-offset: 2px;
 }
 .ext-result-thumb {
   display: block;
