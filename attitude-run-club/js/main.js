@@ -525,6 +525,7 @@ const translations = {
  'loja.ph.notes': 'Cor, preferência de entrega, etc.',
  'loja.pay.title': 'Pagamento',
  'loja.pay.bank': 'Transferência Bancária',
+ 'loja.pay.required': 'Selecciona o método de pagamento (transferência bancária).',
  'loja.pay.bankIntro': 'Efectue o seu pagamento por transferência bancária ou depósito directo na nossa conta:',
  'loja.pay.bankName': 'BANCO KEVE',
  'loja.pay.account': 'Número da Conta',
@@ -1075,6 +1076,7 @@ const translations = {
  'loja.ph.notes': 'Colour, delivery preference, etc.',
  'loja.pay.title': 'Payment',
  'loja.pay.bank': 'Bank transfer',
+ 'loja.pay.required': 'Select a payment method (bank transfer).',
  'loja.pay.bankIntro': 'Pay by bank transfer or direct deposit to our account:',
  'loja.pay.bankName': 'BANCO KEVE',
  'loja.pay.account': 'Account number',
@@ -2010,6 +2012,17 @@ if (hamburger && mobileMenu) {
  currentLang === 'en'
  ? 'Please fill in address, locality, province and country.'
  : 'Preenche morada, localidade, província e país.'
+ );
+ return;
+ }
+ const payBank = document.getElementById('checkoutPayBank');
+ if (!payBank || !payBank.checked) {
+ checkoutStatus.style.color = '#e74c3c';
+ checkoutStatus.textContent = t(
+ 'loja.pay.required',
+ currentLang === 'en'
+ ? 'Select a payment method (bank transfer).'
+ : 'Selecciona o método de pagamento (transferência bancária).'
  );
  return;
  }
