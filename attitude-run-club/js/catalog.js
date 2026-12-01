@@ -440,8 +440,22 @@
  grid.innerHTML = html || '';
  }
 
- if (typeof global.setLanguage === 'function' && global.currentLang) {
- global.setLanguage(global.currentLang);
+ // Apply i18n only inside the grid. Never call full setLanguage here:
+ // ARCShop patches setLanguage to re-render the grid → infinite recursion
+ // and a dead store (add-to-cart, colour swatches, qty steppers never bind).
+ const dict =
+ (global.translations && global.translations[lang]) ||
+ (typeof translations !== 'undefined' && translations[lang]) ||
+ null;
+ if (dict) {
+ grid.querySelectorAll('[data-i18n]').forEach((el) => {
+ const key = el.getAttribute('data-i18n');
+ if (key && dict[key] !== undefined) el.innerHTML = dict[key];
+ });
+ grid.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+ const key = el.getAttribute('data-i18n-placeholder');
+ if (key && dict[key] !== undefined) el.placeholder = dict[key];
+ });
  }
 
  grid.dispatchEvent(new CustomEvent('arc:products-rendered'));

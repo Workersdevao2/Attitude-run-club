@@ -2377,17 +2377,22 @@ if (hamburger && mobileMenu) {
  if (e.key === 'Escape') closeQuickView();
  });
 
- // Re-render labels on language change
+ // Re-render product cards on language change (names/desc flip PT↔EN).
+ // Guard against re-entry: renderProductGrid must never call full setLanguage.
+ let shopLangRendering = false;
  const prevSet = global.setLanguage;
  if (typeof prevSet === 'function') {
  global.setLanguage = function (lang) {
  prevSet(lang);
- if (allProducts.length) {
+ if (shopLangRendering || !allProducts.length) return;
+ shopLangRendering = true;
+ try {
  buildChips();
  updateMeta();
- // re-render cards so names flip language
  const slice = getFiltered().slice(0, visibleCount);
  if (ARCCatalog) ARCCatalog.renderProductGrid(slice, pathPrefix);
+ } finally {
+ shopLangRendering = false;
  }
  };
  }
